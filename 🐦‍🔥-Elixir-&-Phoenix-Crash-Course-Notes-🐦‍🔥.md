@@ -1,8 +1,9 @@
 
 # ⚗️ Learning Elixir ⚗️
    
-## Basic Course Reminders: 
+## 0. Basic Course Reminders: 
 
+#### Comprehension
 <details><summary>1. values from do block of comprehension get packaged into a list, so have to use a fancy :into</summary>
 
 this gives a list 
@@ -41,7 +42,7 @@ so, this would be a set of macros (DSL) that eventually will get replaced with a
 * doctests exist, that is really useful 
 </details> 
 
-
+#### Transcoding Erlang into Elixir
 <details><summary>5. Usign an erlang lib requires transcoding from erlang to elixir</summary>
 common steps: 
 1. update fn defn to elixir syntax 
@@ -71,6 +72,8 @@ Here's a summary of things to keep in mind when transcoding Erlang to Elixir:
 ------
 </details> 
 
+#### Elixir Stateful Servers
+
 6. Stateful Servers in Elixir: (see the exercises within unit 24 of the basic course for guided examples)
 	* Basic logic required would be a start routine (init) and a loop routine that keeps looping back so that the server waits for msgs. The start routine is where a new proc (for the stateful server) is init and the proc's PID is registered so that it can be read again.	
 	* There's a common pattern where the same module will have both Client Interface and Server Interface 
@@ -79,6 +82,8 @@ Here's a summary of things to keep in mind when transcoding Erlang to Elixir:
 	   	* start function
 	   *  Server Interface: listen loops and message receiving logic from senders to the stateful server	
 	  
+#### GenServers
+
 7.  GenServer reminders: 
    * GenServer can be described as a behaviour for handling stateful processes (other example being things like Supervisor...)
    * some of the function calls get automatically called (e.g. init() where the state init logic is placed) and they can be blocking ( init is sync)
@@ -97,6 +102,8 @@ Here's a summary of things to keep in mind when transcoding Erlang to Elixir:
   * using a two processes are linked via Process.* then it's a bi-directional link (that's why terminations should be trapped and handled explicitly so that one dying doesn't kill the other)
   *  By default, if the exit signal indicates that the process terminated abnormally, the linked process terminates with the same reason unless the linked process is trapping exits. If it's trapping exits, then the linked process does not terminate. Instead, the exit signal is converted to a message that's sent to the mailbox of the linked process
   
+#### Supervisor Tree
+
 9. Supervisors: 
   * children can be GenServers or other Supervisors
   * child_spec() shows a server's spec from the POV of a child proc. Shows how it's started, restarted (in a MFA pattern) 
@@ -107,8 +114,7 @@ Here's a summary of things to keep in mind when transcoding Erlang to Elixir:
 
 ---- 
 
-
-## Review of basic concepts with @KosmonautX 
+### Review of basic concepts with @KosmonautX 
 
 1. the analogy of process spawning model in Elixir to organisms, cell death and all that. Understanding the overall aggregate behaviours by mapping it to the body itself.
 2. Task mechanisms ==> good for deferred computations, where we don't need any blocking and we don't care about the response. Can do tasks async and spin it off to childprocs so that the msg queue doesn't get blocked. GenServer can end up blocking things (e.g. when the msg queue bloats up). 
@@ -118,27 +124,7 @@ Here's a summary of things to keep in mind when transcoding Erlang to Elixir:
    
 
 
-
-
 # 📖 Learning Phoenix LiveView 📖 
-
-
-## Liveview Pro Course Notes  
-
-
-WIP -- will port over to a learning wiki or something for this repo so that it's a sweet memorabile 
-
-## QQs / To-Revisit: 
-1. figure out how to do the live websocket debugging that's in chapter 4 exercises. 
-<details><summary>2. Syntax question: what's the meaning of this ellipsis here? </summary>
-<img width="1010" alt="image" src="https://github.com/ve1ld/vyasa/assets/38996397/af5aded1-f58c-4d37-8827-c5fde869dd87">
-
-</details> 
-
-3. QQ: based on the function components, there's sort of a parent child relationship. Is it possible to access state values in the grandfather's assigns map from a child's context? 
-
-
-----
 
 ## Ecto Required Knowledge  
 
@@ -160,14 +146,11 @@ Notes :
 
 ----
 
-## Key Takeaways
-
------
-
 ## Detailed Notes on Patterns 
 
+### LiveView - ProcState, Lifecycle
 1. Liveview Module: 
-    1. Stored in `/lib/live`, has 3 callback functions (m`ount, render, handle_event`) as its interface. 
+    1. Stored in `/lib/live`, has 3 callback functions (`mount, render, handle_event`) as its interface. 
     3. handing proc state: 
        * Proc state found within the socket parameter to `mount()`
        * [`assigns()`](https://hexdocs.pm/phoenix_live_view/Phoenix.Component.html#assign/2) to assign state upon mount. it handles the LiveView state. 
@@ -194,7 +177,7 @@ Notes :
         * result: LiveView joins a phx channel and a stateful process is spawned. 
         * the LiveView js takes care of patching the DOM diffs for every outgoing-incoming msg over the websocket.  [See diagrams for LiveView lifecycle.](https://github.com/ve1ld/vyasa/issues/5#issuecomment-1826419975)
  
- 
+### Forms -- message passing internally & externally
  3. Dynamic Forms: 
     * represents a pattern of receiving external messages by the browser
     * Phoenix has form events that can correspond to interactions with forms: 
@@ -208,6 +191,9 @@ Notes :
  6.  Some useful events to emit:
    * phx-change <-- essentially the "onChange" event 
    * phx-debounce <-- LiveView natively will support debouncing by just passing that as a eex attribute... 
+
+### DB Interactions
+
  7. **Database Interactions**
    * db access and context functions shall be abstracted away from LiveView components so that the LiveView component is agnostic to the data source and all that.  Context functions are where we put the crud actions for the db. 
    * Context modules are where we'd put other functions relevant to what is being stored e.g. get_all_X()
@@ -221,6 +207,9 @@ Notes :
         3. update the context module (Volunteers) to add in crud actions and helpers. The LiveView module shall use the context module to interface with anything db-related 
            * This is where change sets can be interacted with (e.g. `change_volunteer()` that gets the Changeset for the volunteer and uses it)
         4. Update the LiveView module to use the context module. 
+
+### Reusability via Function Components
+
  8. Component Flavours: 
     - Function Components for reusability:
       * returns a heex template, uses the Phoenix.Component behaviour rather than the Liveview behaviour. changes in attr will re-render the function component
@@ -236,6 +225,8 @@ Notes :
       * It's possible to assign new variables to the assigns map from within the function component. this can be used to either transform an assignment that is incoming, or it can add values if not passed (like default values) 
       * template embedding is supported, can use global attributes, similar to how we use `rest` in JS
    
+### Navigation & Routing
+
  10. Navigation Routing: 
   summary: 
     * can use `<. link>` function component instead of the pure html one
@@ -252,6 +243,8 @@ Notes :
   *  for such navigation, we can have both client-side initiated navigation (e.g. click link) or server-side initiated navigation (e.g. user chose a drop down for how many items per page). 
     * client-side: use the function component and attach a patch/navigate attribute
     * server-side: use [`push_patch()`](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#push_patch/2). Okay seems like push_patch is deprecated and we should use `[push_navigate()](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#push_navigate/2)` instead 
+
+### Ecto-based Persistence -- forms and lists
  12. Ecto forms and lists:
    * **Ecto changesets** are the key here. They are used to render the form and they are also used to insert into the repo. **_I think it's a misconception to view it as a data object, should probably be seen as a deferred function that can effect a change within the db or any other state-keeper -- therefore it gets used to create a form (temp state management) or passed to Ecto Repo (actual persistence)(?)_**. Also probably should link it to the concept of form bindings to the repo.
        * prior to effecting that change in states, Changeset's validation logic shall get fired again. 
@@ -277,10 +270,7 @@ Notes :
 
 </details> 
  
-
-
-QQs: 
-- for live components, it's said that the parent and child are in the same process. Then what's a memory model that gives an idea of how this works? is it an elixir version of multiple threads within the same proc? oh or perhaps the terminology it's using is sockets since there's a socket assigns map... 
+### Streams -- handling large data volumes w/o relying on memory
 
 15. Streams: shows a way to handle large data volumes without relying on limited in-memory stores 
    * The goal is to do crud actions to large collections of state without needing to refetch the items from the database after the initial render AND ALSO the LiveView doesn't carry around large collections of items in its state. 
@@ -300,6 +290,9 @@ QQs:
 <details><summary>[1] Here's an example event handler that handles state update of a stream item in-place</summary>
 <img width="812" alt="image" src="https://github.com/ve1ld/vyasa/assets/38996397/bbfab056-9820-4704-833f-78ebb9928b34">
 </details> 
+
+
+### Reusability: Live Components (Stateful Components) 
 
 16.  Live Components: a way to reuse the markup and its event handlers when attempting to externalise a piece of live view code. It's neatly self-contained around a discrete responsibility -- holds its own local state structs, renders markup, emits and handles events (where it either notifies the parent for things it can't do [via msg passing] or updates its own state) 
   * without it, we'd need to duplicate both the markup (the heex template part) and the event handlers everywhere we reuse the LiveView components. 
@@ -326,6 +319,9 @@ QQs:
 
 ![comparison b/w function components (stateless) with live components (stateful)](https://online.pragmaticstudio.com/assets/courses/liveview-2ed-pro/live-components-lifecycle.jpg)
 
+
+### PubSub Service
+
 17. PubSub! 
  * it's at the application-level. every application will have a PubSub service (which is a GenServer). Procs within that application can sub to topics and publish to topics. For subbed topics (the subbing happens `@mount-time`) , the handling of a broadcasted message (by the topic) gets done by a matching `handle_info` callback that might update the liveview's state and hence a re-render. <img width="1794" alt="image" src="https://github.com/ve1ld/vyasa/assets/38996397/de74b677-ffa4-48a5-bf42-c5ae6136ff5a">
  *  the logic for subbing/pubbing can be put within the **context module** so that all the live-views (of the same module) can use that topic. 
@@ -340,12 +336,132 @@ QQs:
      Phoenix.PubSub.broadcast(@pubsub, @topic, message)
    ```
 
+### Generated LiveView Auth, HTTP Pipelines
+
+18. Authenticating LiveViews 
+ * auth code is kickstarted by Phoenix out of the box and will work. The generator is like so: `mix phx.gen.auth Accounts User users` where the `Accounts` context module uses the `User` schema module and the `users` db table.
+ * random reminders: 
+   * LiveViews can't set cookies in the browser because LiveView events are pushed over a websocket connection and for security reasons, cookies can't be set over a websocket. 
+     * that's why session controllers are bare Phoenix controllers and not live views themselves. 
+   * how to set cookies in browser via a LiveView component: 
+     * this is similar to how the generated auth code works, in that there 's a `UserRegistrationLive` which is a LiveView module and it relies on `UserSessionController` to set cookies in the browser. 
+     *  when form is saved with valid
+     ```elixir
+      phx-trigger-action={@trigger_submit}
+      action={~p"/users/log_in?_action=registered"}
+      method="post"
+      ``` 
+       needs further reading. 
+   * Some nomenclature: 
+     * `pipeline`: a named sequence of plugs that run to-to-bottom.
+     * `plug`: a function that takes a Phx connection (a struct containing data for the current HTTP request) and returns an updated connection -- it's a transformer of the connection struct -- central to how Phoenix handles HTTP requests. 
+     *  `live`: a scope sub-definition whereby the appropriate pipeline is invoked. And only after the connection struct gets passed from the start to the end of the pipeline, will the struct be passed to the LiveView component. Note that adding a keyword list for the scope's `pipe_through` would mean that the connection struct traverses the pipelines in order of that keyword list. plugs can also be passed in and it would be equivalent to a pipeline. 
+   *  the router is where the flow of routes get defined:
+     * requests get plugged into live views via plugs (e.g. `:browser` and `:require_authenticated_user`). 
+* so for auth, the flow goes like this:  <img width="1794" alt="image" src="https://github.com/ve1ld/vyasa/assets/38996397/4389d6cf-07c2-4310-96a4-718851a28ecd">
+* gotcha: , if after running the phx.gen.auth generator you don't see the `:fetch_current_user` plug in router.ex then you'll need to manually add it after the `:put_secure_browser_headers` plug
+  ```elixir
+  pipeline :browser do
+    ...
+    plug :put_secure_browser_headers
+    plug :fetch_current_user
+  end
+  ``` 
+
+### Live Sessions -- grouping routes w same authentication strategy
+
+* Live sessions: a way to group routes that have the same authentication strategy (instead of adding the on_mount() callbacks on a per-module basis)
+   * Redirects b/w live views within the same [`live_session`](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.Router.html#live_session/3) use the same websocket ==> avoids extra HTTP requests
+   * Navigating between LiveViews in different live sessions always forces a full page reload, and establishes a new websocket connection. So there's always an initial HTTP request for the disconnected mount, which means all the plugs in the HTTP pipeline are run. 
+  ![image](https://github.com/ve1ld/vyasa/assets/38996397/25df9da5-e153-486c-b61e-f85dc4e46608)
+
+* key takeaway: any auth checks must be done in 2 places: 
+  * 1: when a user browses, directly via LiveView, via HTTP
+  * 2: in the liveview's `mount()` lifecycle to account for live re-directs (via the `on_mount()` hook from within the LiveView module)
+
+### Presence Tracking
+
+19. Presence Tracking via the [Phoenix.Presence Behaviour](https://hexdocs.pm/phoenix/Phoenix.Presence.html)
+  * Presence tracker module can be generated.. uses the Presence behaviour, uses PubServer behind the scenes.
+  * there's a 1:1 correspondence b/w a LiveView process and a user, so tracking a process allows us to track a user. 
+    * a user can have multiple presences (multiple browsers for example), but since the presence tracking can be aggregated (e.g. by user.id) then the presences can be aggregated into a collection (list).  
+  * Rough steps to add presence tracking: 
+     1. use phx generator to generate presence tracker module 
+     2. add the presence tracker module to application supervisor  
+     3. Add login to make the presence tracker track current user's PID and metadata on_mount 
+     4. add in metadata changes based on events are required. Use the presence tracker to track meta changes 
+     5. use pubsub to send messages to others
+     
+
+### Using JS via JS Commands via JS Hooks
+
+TODO: revisit examples in the JS commands section. 
+
+20. JS commands -- a way to add in client-side effects & prevent websocket based comms for simple client side interactions. 
+  * rather than emitting event to the server, we call a JS function (via the JS module), where we pass in a dom element target. 
+  * JS.show() isn't showing the dom element when the expression is evaluated when the template renders. Instead, the show function just returns a command. This command gets executed by LiveView's javascript when that event happens and hence the JS is executed on the client-side.
+    * JS commands returns a JS struct -- hence the js commands are composable into a pipe... 
+    * JS commands are Dom-patch-aware ==> dom changes made by JS will preserve across re-renders
+    * It's not possible to just add JS event listeners as a workaround, because on Dom-patching (to get the re-render), the listener would have been lost. 
+   * There's a JS.push() command that pushes an event to the server
+   * [common client side functions supported ](https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html) (JS commands)
+   
+   
+21. JS Hooks -- allowing JS-libs to communicate with LiveView and vice-versa 
+  * when using a hook, we can hook into the lifecycle of any html element and run custom javascript code. use the `phx-hook` binding for this. (NB: any element with a hook must have a unique id attribute). The JS hook gets bound to an element. 
+  * hook-definitions get passed in the app.js-definition itself, where the live socket is initialised -- hooks get added to the `hooks` options within the connection `params` for that initialisation.
+  * Reminders: 
+    * The JS hooks rely on JS objects, so we'd have to do JSON.parse!() on it 
+    * The LiveView module relies on Elixir Structs so we'd have to parse things accordingly.   
+  * There are 2 main ways to pass information to/from the JS Hook: 
+    1. data attributes: 
+      1. from the live module, within the heex template --  e.g. json string passed via a html binding  e.g. `data-*`
+      2. from the js hook, receiving: update the options(?)
+      3. from the js hook, emit by using `pushEvent`. Note: the `this` in the screenshot is referring to the hook itself.
+        ![image](https://github.com/ve1ld/vyasa/assets/38996397/9824b55b-f588-4c12-bba6-a2babeee31d2)
+      4. from the LiveView module, we'd just have to add an event handler (`handle_event`) for that event edited by the JS hook.
+     2. Instead of data attributes, ask the LiveView @ mount-time  
+   * So from the JS to the Server, we could send events using 2 ways: 
+     * 1. using the ` pushEvent` function from within the JS hook. 
+     *  2. in LiveView, running on the server using a `push_event`
+   * NOTE: you'd have to contain the JS-hook containing dom element with a wrapper and mark it as ignored for the dom patching, else the hook will get lost during a Dom patch. Anytime you have custom JS controlling part of the DOM, you'll need to tell LiveView to ignore it when patching the DOM.  ![image](https://github.com/ve1ld/vyasa/assets/38996397/39da5e71-c812-4aeb-b0fa-38c2068af766)
+   * 
+
+
+### Key Events 
+
+23.  Key Events 
+  * key (keyboard) related event listeners automatically supported by LiveView 
+  * TIPS:
+    * better to use key up events than key down, unless need more specific behaviour 
+    * if it's a keydown event, should do some throttling
+    * remember to add default catchalls for the keypress handling 
+
+
 
 ----
 
 Other Resources / Reading List: 
 1. [using tailwind css in phoenix](https://pragmaticstudio.com/tutorials/using-tailwind-css-in-phoenix)
 6. [articles about phoenix scaling and benchmarking](https://www.phoenixframework.org/blog/the-road-to-2-million-websocket-connections)
+
+
+
+## QQs / To-Revisit: 
+1. figure out how to do the live websocket debugging that's in chapter 4 exercises. 
+<details><summary>
+
+2. Syntax question: what's the meaning of this ellipsis here? </summary>
+<img width="1010" alt="image" src="https://github.com/ve1ld/vyasa/assets/38996397/af5aded1-f58c-4d37-8827-c5fde869dd87">
+
+</details> 
+
+3. QQ: based on the function components, there's sort of a parent child relationship. Is it possible to access state values in the grandfather's assigns map from a child's context? 
+
+4. QQs: for live components, it's said that the parent and child are in the same process. Then what's a memory model that gives an idea of how this works? is it an elixir version of multiple threads within the same proc? oh or perhaps the terminology it's using is sockets since there's a socket assigns map... 
+
+5. QQ: Should revisit the hooks part with Bala -- just a sequential injection of code prior to the running of the process upon a particular event right e.g. mount event 
+
 
 
 
